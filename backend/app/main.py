@@ -27,24 +27,34 @@ def startup_event():
     # 1. Create database tables if they do not exist
     Base.metadata.create_all(bind=engine)
     
-    # 2. Seed default admin if there are no ADMIN users
+    # 2. Seed default users
     db = SessionLocal()
     try:
-        admin_user = db.query(User).filter(User.role == "ADMIN").first()
+        # Seed Admin: admin@gmail.com / admin
+        admin_user = db.query(User).filter(User.email == "admin@gmail.com").first()
         if not admin_user:
-            default_email = "admin@example.com"
-            # Ensure it is not already taken by a USER
-            existing_user = db.query(User).filter(User.email == default_email).first()
-            if not existing_user:
-                default_admin = User(
-                    name="System Admin",
-                    email=default_email,
-                    password_hash=get_password_hash("admin123"),
-                    role="ADMIN"
-                )
-                db.add(default_admin)
-                db.commit()
-                print("Default admin created: admin@example.com / admin123")
+            default_admin = User(
+                name="System Admin",
+                email="admin@gmail.com",
+                password_hash=get_password_hash("admin"),
+                role="ADMIN"
+            )
+            db.add(default_admin)
+            db.commit()
+            print("Default admin seeded: admin@gmail.com / admin")
+            
+        # Seed User: user@gmail.com / user
+        regular_user = db.query(User).filter(User.email == "user@gmail.com").first()
+        if not regular_user:
+            default_user = User(
+                name="Regular User",
+                email="user@gmail.com",
+                password_hash=get_password_hash("user"),
+                role="USER"
+            )
+            db.add(default_user)
+            db.commit()
+            print("Default user seeded: user@gmail.com / user")
     except Exception as e:
         print(f"Error seeding database: {e}")
     finally:

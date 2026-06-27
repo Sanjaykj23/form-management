@@ -99,7 +99,7 @@ def login(login_data: UserLogin, db: Session = Depends(get_db)):
             )
         
         # Success! Generate token
-        token_data = {"sub": user.id, "role": user.role}
+        token_data = {"sub": str(user.id), "role": user.role}
         access_token = create_access_token(token_data)
         return {
             "access_token": access_token,

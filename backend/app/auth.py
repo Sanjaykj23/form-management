@@ -6,9 +6,12 @@ from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
 import bcrypt
 from sqlalchemy.orm import Session
+from dotenv import load_dotenv
 
 from app.database import get_db
 from app.models import User
+
+load_dotenv()
 
 # Configuration
 SECRET_KEY = os.getenv("JWT_SECRET_KEY", "your-super-secret-key-change-it-in-production")
@@ -44,24 +47,17 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
         detail="Could not validate credentials",
         headers={"WWW-Authenticate": "Bearer"},
     )
-    print(f"DEBUG: auth token received = {token}")
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        print(f"DEBUG: decoded payload = {payload}")
         user_id_str = payload.get("sub")
         if user_id_str is None:
-            print("DEBUG: sub claim is missing")
             raise credentials_exception
         user_id = int(user_id_str)
-        print(f"DEBUG: parsed user_id = {user_id}")
-    except (JWTError, ValueError) as e:
-        print(f"DEBUG: decoding failed: {e}")
+    except (JWTError, ValueError):
         raise credentials_exception
         
     user = db.query(User).filter(User.id == user_id).first()
-    print(f"DEBUG: database query result user = {user}")
     if user is None:
-        print(f"DEBUG: user with id {user_id} not found in db")
         raise credentials_exception
     return user
 
